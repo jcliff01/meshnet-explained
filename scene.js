@@ -68,7 +68,7 @@ export function start(box,{onChange,still}){
 
  // Labels are HTML, so they stay sharp and readable.
  const tags=[];
- const tag=(text,pos,cls='')=>{const e=document.createElement('span');e.className='tag '+cls;e.textContent=text;box.append(e);tags.push({e,pos});return e};
+ const tag=(text,pos,cls='')=>{const e=document.createElement('span');e.className='tag '+cls;e.setAttribute('aria-hidden','true');e.textContent=text;box.append(e);tags.push({e,pos});return e};
  const names={phone:'Phone',photos:'Photos',pc:'Office PC'},serverTag=tag('',sky('server').add(V(0,.55,0)));
  for(const k in names)tag(names[k],sky(k).add(V(0,.55,0)));
  tag('On the road',V(-4.3,.1,-1),'place');tag('Home',V(-4.2,.1,4),'place');tag('Office',V(4.3,.1,3.9),'place');tag('Data center',V(4.3,.1,-1),'place');
@@ -93,7 +93,7 @@ export function start(box,{onChange,still}){
   if(!touched&&!still.matches)turn=-.42+Math.sin(time/4200)*.32;
   const aspect=w/h,far=Math.max(7.9/(Math.tan(Math.PI/12)*aspect),21);
   camera.aspect=aspect;camera.updateProjectionMatrix();
-  camera.position.set(Math.sin(turn)*Math.cos(tilt)*far,1.4+Math.sin(tilt)*far,Math.cos(turn)*Math.cos(tilt)*far);camera.lookAt(0,1.7,0);
+  camera.position.set(Math.sin(turn)*Math.cos(tilt)*far,1.4+Math.sin(tilt)*far,Math.cos(turn)*Math.cos(tilt)*far);camera.lookAt(0,1.2,0);
   const t=still.matches?.5:Math.min(1,time/4600%1.12);
   mailTop.position.copy(topPath.getPointAt(t)).y+=.35;mailGround.position.copy(groundPath.getPointAt(t)).y+=.45;
   mailTop.quaternion.copy(camera.quaternion);mailGround.quaternion.copy(camera.quaternion);
@@ -105,7 +105,7 @@ export function start(box,{onChange,still}){
  let frame=0,visible=false;
  const loop=time=>{render(time);frame=requestAnimationFrame(loop)};
  const run=()=>{cancelAnimationFrame(frame);if(visible&&!still.matches)frame=requestAnimationFrame(loop);else if(look)render()};
- const sizes=new ResizeObserver(()=>{w=box.clientWidth;h=box.clientHeight;renderer.setSize(w,h,false);if(look)render(performance.now())});
+ const sizes=new ResizeObserver(()=>{const width=box.clientWidth,height=box.clientHeight;if(!width||!height)return;w=width;h=height;renderer.setSize(w,h,false);if(look)render(performance.now())});
  const seen=new IntersectionObserver(([e])=>{visible=e.isIntersecting;run()});
  const spin=(dx,dy=0)=>{touched=true;turn-=dx;tilt=Math.min(1.25,Math.max(.12,tilt+dy));if(still.matches)render()};
  canvas.addEventListener('pointerdown',e=>{held=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)});
