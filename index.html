@@ -5,6 +5,19 @@
 <title>Meshnet explained</title>
 <meta name="description" content="See how a mesh network moves your traffic, compared with a normal VPN, site-to-site links, the cloud and a home network.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta property="og:title" content="Meshnet explained">
+<meta property="og:type" content="website">
+<meta property="og:description" content="Follow a message across an interactive map. Compare a meshnet, VPN hub, site-to-site link, cloud service and home network.">
+<meta property="og:url" content="https://jcliff01.github.io/meshnet-explained/">
+<meta property="og:image" content="https://jcliff01.github.io/meshnet-explained/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Island map showing a phone reaching photos at home over a meshnet.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Meshnet explained">
+<meta name="twitter:description" content="Compare five ways to reach your photos from the road.">
+<meta name="twitter:image" content="https://jcliff01.github.io/meshnet-explained/preview.png">
+<meta name="twitter:image:alt" content="A phone reaching photos at home across an island map.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M6 8 26 7 16 26Z' fill='none' stroke='%23d6127e' stroke-width='3'/%3E%3Cg fill='%2313242e'%3E%3Ccircle cx='6' cy='8' r='5'/%3E%3Ccircle cx='26' cy='7' r='5'/%3E%3Ccircle cx='16' cy='26' r='5'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,7 +26,7 @@
 :root{color-scheme:light dark;
 --sea:light-dark(#bfe3ee,#0d1c24);--sea2:light-dark(#a9d6e4,#142a35);--land:light-dark(#fbfbf2,#1b313b);
 --page:light-dark(#fbfbf2,#101f27);--ink:light-dark(#13242e,#eaf3f2);--soft:light-dark(#3d525d,#b3c6cb);
---contour:light-dark(#a8551b,#d99a63);--route:light-dark(#d6127e,#ff6db3);--on:light-dark(#fff,#13242e);
+--contour:light-dark(#a8551b,#d99a63);--route:light-dark(#d6127e,#ff6db3);
 --rule:light-dark(#13242e33,#eaf3f233)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -37,14 +50,21 @@ svg text.say{fill:var(--route);font-weight:800}
 .packet rect{fill:var(--land);stroke:var(--route);stroke-width:3}.packet path{fill:none;stroke:var(--route);stroke-width:3;stroke-linejoin:round}
 :focus-visible{outline:3px solid var(--route);outline-offset:3px}
 
-button{font:600 16px/1.2 inherit;font-family:inherit;color:var(--ink);background:none;border:2px solid var(--ink);border-radius:6px;min-height:44px;padding:8px 13px;cursor:pointer}
+button{font-family:inherit;font-size:16px;font-weight:600;line-height:1.2;color:var(--ink);background:none;border:2px solid var(--ink);border-radius:6px;min-height:44px;padding:8px 13px;cursor:pointer}
 button[aria-pressed=true]{background:var(--ink);color:var(--page)}
 button:hover{border-color:var(--route)}
+.picks[hidden]{display:none}
 .picks{display:flex;flex-wrap:wrap;gap:8px}
 fieldset{border:0;padding:0;margin:0}legend{padding:0;margin-bottom:8px;font-weight:600}
 
 .hero{background:var(--sea);padding:0;display:grid}
-.panel{padding:26px 16px 18px;display:contents}
+label.sw[hidden]{display:none}
+.mapKey{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;font-size:14px;padding:4px 0 10px}
+.mapKey span:before{content:"";display:inline-block;width:26px;vertical-align:middle;margin-right:6px;border-top:3px solid var(--route)}
+.mapKey .outside:before{border-top-style:dotted}
+.mapKey .signal:before{border-top:2px dotted var(--ink);opacity:.6}
+.mapKey .sync:before{border-top-style:dashed;opacity:.55}
+.route.sync{stroke-dasharray:10 10;opacity:.45;stroke-width:3}
 .top{padding:26px 16px 16px;order:1}.map{order:2;padding:0 4px}.read{order:3;padding:18px 16px 30px;background:var(--page)}
 .top fieldset{margin-top:18px}
 .read>*+*{margin-top:18px}
@@ -56,19 +76,33 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--route);flex:none;
 @media(min-width:900px){
  .hero{grid-template-columns:minmax(0,1.45fr) minmax(380px,1fr);padding-left:max(0px,calc(50vw - 660px))}
  .map{grid-row:1/3;align-self:center;padding:16px}
- .top{grid-column:2;grid-row:1;background:var(--page);padding:36px max(28px,calc(50vw - 600px)) 0 30px}
+ .top{grid-column:2;grid-row:1;background:var(--page);padding:24px max(28px,calc(50vw - 600px)) 0 30px}
  .read{grid-column:2;grid-row:2;padding:22px max(28px,calc(50vw - 600px)) 34px 30px}
  .map{grid-column:1}
+ .map svg{max-height:calc(100svh - 90px);min-height:360px}
+ .read>*+*{margin-top:14px}
+ .verdict{min-height:4.2em}
+ .hero button{padding-inline:10px}
+}
+@media(min-width:900px) and (max-height:760px){
+ .top{padding-top:16px}
+ .top .lead,.top fieldset,.read>*+*{margin-top:9px}
+ .read{padding-block:12px}
+ .hero legend{margin-bottom:4px}
+ .hero .picks{gap:6px}
+ .hero h1{font-size:40px}
+ .verdict{font-size:18px}
 }
 
-.stage{position:relative;height:clamp(350px,56vw,640px);margin-top:20px;overflow:hidden}
+.stage{position:relative;height:clamp(275px,52vw,560px);margin-top:20px;overflow:hidden}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}.stage canvas:active{cursor:grabbing}
 .tag{position:absolute;left:0;top:0;pointer-events:none;white-space:nowrap;font-weight:600;font-size:14px;line-height:1;padding:4px 6px 2px;border-radius:4px;background:var(--land)}
 .tag.place{color:var(--contour);font-weight:800;background:none;text-shadow:0 0 3px var(--land),0 0 3px var(--land),0 0 3px var(--land)}
 .tag.sheet{font-weight:800;font-size:16px;background:var(--ink);color:var(--page);padding:6px 9px 4px}
 .under{display:grid;gap:18px 40px;margin-top:18px}
 .stage>p{position:absolute;inset:0;margin:auto;height:max-content;text-align:center;padding:0 20px}
-@media(max-width:600px){.tag.sheet{font-size:14px;padding:5px 7px 3px}}
+@media(max-width:900px){.tag.place{display:none}}
+@media(max-width:600px){.tag,.tag.sheet{font-size:12px;padding:3px 4px}}
 @media(min-width:800px){.under{grid-template-columns:auto minmax(0,1fr);align-items:start}}
 
 .steps{display:grid;gap:26px;margin-top:28px}
@@ -95,7 +129,7 @@ th,td{text-align:left;vertical-align:top;padding:13px 18px 13px 0;border-top:2px
 thead th{border-top:0;color:var(--soft);font-weight:600;padding-block:0 8px}tbody th{font-weight:800;font-size:19px;width:19%}
 tr.me th{color:var(--route)}
 @media(max-width:700px){thead{display:none}tr{display:block;border-top:2px solid var(--ink);padding:14px 0}tbody th,td{display:block;width:auto;border:0;padding:0 0 6px}td::before{content:attr(data-l) ": ";font-weight:600;color:var(--soft)}}
-footer{background:var(--sea);padding:36px max(16px,calc(50vw - 600px)) 44px}
+footer{background:var(--page);padding:36px max(16px,calc(50vw - 600px)) 44px}
 footer ul{margin:12px 0 0;padding-left:20px}footer li{margin:6px 0}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
@@ -108,7 +142,9 @@ footer ul{margin:12px 0 0;padding-left:20px}footer li{margin:6px 0}
     <p class="lead">A meshnet links your devices straight to each other, wherever they are. Pick a network and watch the message travel.</p>
     <fieldset><legend>Network</legend><div class="picks" id="modes"></div></fieldset>
   </div>
-  <div class="map"><svg id="map" viewBox="0 0 600 540" role="img" aria-labelledby="verdict"></svg></div>
+  <div class="map"><svg id="map" viewBox="0 0 600 540" role="img" aria-labelledby="verdict"></svg>
+    <div class="mapKey"><span id="secureKey">VPN encrypted</span><span class="outside">Outside VPN</span><span class="signal" id="signalKey">Coordination</span><span class="sync" id="syncKey" hidden>Earlier sync</span></div>
+  </div>
   <div class="read">
     <fieldset><legend>Open the photos at home from</legend><div class="picks" id="trips"></div></fieldset>
     <p class="verdict" id="verdict" aria-live="polite"></p>
@@ -117,7 +153,7 @@ footer ul{margin:12px 0 0;padding-left:20px}footer li{margin:6px 0}
       <div><dt>Who can read it</dt><dd id="who"></dd></div>
     </dl>
     <div>
-      <label class="sw"><input type="checkbox" id="break"><span id="breakText"></span></label>
+      <label class="sw" id="breakRow"><input type="checkbox" id="break"><span id="breakText"></span></label>
       <label class="sw" id="blockRow"><input type="checkbox" id="block">Block the direct path</label>
     </div>
   </div>
@@ -148,7 +184,7 @@ footer ul{margin:12px 0 0;padding-left:20px}footer li{margin:6px 0}
   <div class="slide"><label for="count">Devices: <output id="n" for="count"></output></label><input type="range" id="count" min="2" max="14" value="8"></div>
   <div class="rings">
     <div><svg id="ringHub" viewBox="0 0 300 300" aria-hidden="true"></svg><p class="big" id="hubN"></p><p>links with a hub</p></div>
-    <div><svg id="ringMesh" viewBox="0 0 300 300" aria-hidden="true"></svg><p class="big" id="meshN"></p><p>links in a full mesh</p></div>
+    <div><svg id="ringMesh" viewBox="0 0 300 300" aria-hidden="true"></svg><p class="big" id="meshN"></p><p id="meshCaption">links in a full mesh</p></div>
   </div>
 </section>
 
@@ -168,13 +204,13 @@ footer ul{margin:12px 0 0;padding-left:20px}footer li{margin:6px 0}
 <section class="band sea">
   <h2>Which one fits</h2>
   <table>
-    <thead><tr><th>Network</th><th>Good for</th><th>Watch out for</th></tr></thead>
+    <thead><tr><th scope="col">Network</th><th scope="col">Good for</th><th scope="col">Watch out for</th></tr></thead>
     <tbody>
-      <tr class="me"><th>Meshnet</th><td data-l="Good for">Your own devices, small teams and remote access, spread over many places.</td><td data-l="Watch out for">Each device needs the app, or a gateway that speaks for it. A printer usually needs the gateway.</td></tr>
-      <tr><th>VPN hub</th><td data-l="Good for">A company that wants one place to check and log all traffic.</td><td data-l="Watch out for">The hub can be slow, far away, or down.</td></tr>
-      <tr><th>Site to site</th><td data-l="Good for">Joining whole buildings. Nothing to install on each device.</td><td data-l="Watch out for">It doesn’t cover people away from those buildings.</td></tr>
-      <tr><th>Cloud service</th><td data-l="Good for">Sharing with anyone, even when your own devices are off.</td><td data-l="Watch out for">Your files sit on someone else’s computers.</td></tr>
-      <tr><th>Home network</th><td data-l="Good for">Fast and simple use under one roof.</td><td data-l="Watch out for">It ends at the front door.</td></tr>
+      <tr class="me"><th scope="row">Meshnet</th><td data-l="Good for">Your own devices, small teams and remote access, spread over many places.</td><td data-l="Watch out for">Each device needs the app, or a gateway that speaks for it. A printer usually needs the gateway.</td></tr>
+      <tr><th scope="row">VPN hub</th><td data-l="Good for">A company that wants one place to check and log all traffic.</td><td data-l="Watch out for">The hub can be slow, far away, or down.</td></tr>
+      <tr><th scope="row">Site to site</th><td data-l="Good for">Joining whole buildings. Nothing to install on each device.</td><td data-l="Watch out for">It doesn’t cover people away from those buildings.</td></tr>
+      <tr><th scope="row">Cloud service</th><td data-l="Good for">Sharing with anyone, even when your own devices are off.</td><td data-l="Watch out for">Your files sit on someone else’s computers.</td></tr>
+      <tr><th scope="row">Home network</th><td data-l="Good for">Fast and simple use under one roof.</td><td data-l="Watch out for">It ends at the front door.</td></tr>
     </tbody>
   </table>
 </section>
@@ -192,14 +228,14 @@ footer ul{margin:12px 0 0;padding-left:20px}footer li{margin:6px 0}
 <section class="band sea">
   <h2>Three things called mesh</h2>
   <div class="two list three">
-    <div><h3>Meshnet, or mesh VPN</h3><p>This page. A private network that runs on top of the internet. Tailscale, ZeroTier, NetBird and Nebula all work this way, and NordVPN calls its version Meshnet.</p></div>
+    <div><h3>Meshnet, or mesh VPN</h3><p>Tailscale, NetBird and NordVPN Meshnet link devices over the internet. The details vary. <a href="https://docs.zerotier.com/protocol/">ZeroTier</a> acts like a virtual Ethernet network. With <a href="https://nebula.defined.net/docs/guides/quick-start/">Nebula</a>, you issue device certificates and run “lighthouses” to help devices find each other.</p></div>
     <div><h3>Mesh Wi-Fi</h3><p>Several Wi-Fi boxes in one home that pass your signal along, so every room is covered. It’s about radio range, not privacy.</p></div>
     <div><h3>Radio mesh</h3><p>Small radios that pass messages from one to the next, with no internet at all. Used off-grid and by some smart home gear.</p></div>
   </div>
 </section>
 </main>
 
-<footer style="background:var(--page)">
+<footer>
   <h3>Sources</h3>
   <ul>
     <li><a href="https://tailscale.com/blog/how-tailscale-works">How Tailscale works</a>: hubs, meshes, keys and relays</li>
@@ -257,37 +293,47 @@ let mode='mesh',trip='phone';
 function plan(){
  const down=$('break').checked,blocked=$('block').checked,far=trip!=='laptop';
  const out=trip==='pc'?['pc','work']:[trip],inn=['home','drive'];
+ const outage='Existing links can keep working, but a network change or an expired key can interrupt them. New devices can’t join.';
  if(mode==='mesh'){
-  if(!far)return{path:['laptop','home','drive'],via:'Home router',who:'Only your devices',say:down?'Still works. The two devices already know each other, so they don’t need the coordination server to keep talking.':'Both devices are at home, so the message stays at home. It’s still locked.'};
-  if(blocked)return{path:[...out,'relay',...inn],via:'A relay',who:'Only your devices',say:(down?'Still works, even with the coordination server off. ':'')+'The direct path is blocked, so a relay passes the message on. It’s sealed, so the relay can’t read it. This is usually slower.'};
-  return{path:[...out,...inn],via:'Only the internet',who:'Only your devices',say:down?'Still works. The coordination server only makes introductions. Devices that have already met keep talking, but new ones can’t join.':'The message goes straight home, locked the whole way. The coordination server only introduced the two devices.'};
+  if(!far)return{path:['laptop','home','drive'],via:'Home router',who:'Only your devices',say:down?'The devices already know each other. '+outage:'Both devices are at home, so the message stays at home. It’s still locked.'};
+  if(blocked)return{path:[...out,'relay',...inn],via:'A relay',who:'Only your devices',say:down?'The relay can still pass sealed messages. '+outage:'The direct path is blocked, so a relay passes the message on. It’s sealed, so the relay can’t read it. This is usually slower.'};
+  return{path:[...out,...inn],via:'Only the internet',who:'Only your devices',say:down?outage:'The message goes straight home, locked the whole way. The coordination server only introduced the two devices.'};
  }
  if(mode==='lan'){
-  if(far)return{path:out,stop:out.at(-1),via:'Nothing',who:'Nobody',say:'This doesn’t work. A home network ends at home, so a device somewhere else can’t get in.'};
-  return down?{path:['laptop','home'],stop:'home',via:'Nothing',who:'Nobody',say:'With the router off, the devices at home can’t reach each other.'}:
+  if(far)return{path:out,open:[0],stop:out.at(-1),via:'Nothing',who:'Nobody',say:'This doesn’t work. A home network ends at home, so a device somewhere else can’t get in.'};
+  return down?{path:['laptop','home'],open:[0],stop:'home',via:'Nothing',who:'Nobody',say:'With the router off, the devices at home can’t reach each other.'}:
   {path:['laptop','home','drive'],open:[0,1],via:'Home router',who:'Possibly others at home',say:'Short and fast. The message never leaves home. Whether it’s locked depends on the app you use.'};
  }
  if(mode==='site'){
   if(trip==='phone')return{path:['phone'],stop:'phone',via:'Nothing',who:'Nobody',say:'This doesn’t work. The link joins two buildings, and the phone is in neither of them.'};
-  if(trip==='laptop')return down?{path:['laptop','home'],stop:'home',via:'Nothing',who:'Nobody',say:'With the router off, the devices at home can’t reach each other.'}:{path:['laptop','home','drive'],open:[0,1],via:'Home router',who:'Possibly others at home',say:'Both devices are at home, so the link between buildings isn’t used.'};
-  return down?{path:['pc','work','home'],stop:'home',via:'Nothing',who:'Nobody',say:'The link needs a router at both ends. With one off, the two buildings are cut apart.'}:
+  if(trip==='laptop')return down?{path:['laptop','home'],open:[0],stop:'home',via:'Nothing',who:'Nobody',say:'With the router off, the devices at home can’t reach each other.'}:{path:['laptop','home','drive'],open:[0,1],via:'Home router',who:'Possibly others at home',say:'Both devices are at home, so the link between buildings isn’t used.'};
+  return down?{path:['pc','work','home'],open:[0],stop:'home',via:'Nothing',who:'Nobody',say:'The link needs a router at both ends. With one off, the two buildings are cut apart.'}:
   {path:['pc','work','home','drive'],open:[0,2],eyes:['work','home'],via:'Both routers',who:'Both routers',say:'The routers lock the message between the buildings. Inside each building, this link doesn’t protect it.'};
  }
  if(mode==='hub'){
-  if(!far)return{path:['laptop','home','drive'],open:[0,1],via:'Home router',who:'Possibly others at home',say:'Both devices are at home, so the message usually stays there. Some company VPNs send even this through the hub.'};
-  return down?{path:[...out,'mid'],stop:'mid',via:'Nothing',who:'Nobody',say:'Everything goes through the hub. When it’s off, nobody can reach anybody.'}:
-  {path:[...out,'mid',...inn],eyes:['mid'],via:'The hub',who:'The hub',say:'Every message goes to the hub first, even if that’s the long way round. The hub unlocks it, locks it again and sends it on.'};
+  if(!far)return{path:['laptop','home','drive'],open:[0,1],via:'Home router',who:'Possibly others at home',say:down?'Still works. Both devices are at home and use the local router, so they don’t need the hub.':'Both devices are at home, so the message usually stays there. Some company VPNs send even this through the hub.'};
+  return down?{path:[...out,'mid'],stop:'mid',via:'Nothing',who:'Nobody',say:'This route needs the hub. With it off, you can’t reach home from here.'}:
+  {path:[...out,'mid',...inn],eyes:['mid'],via:'The hub',who:'The hub, unless the app encrypts it',say:'The hub opens one VPN tunnel and forwards the message through another. A separate layer of encryption, such as HTTPS, stays intact.'};
  }
  return down?{path:[...(far?out:['laptop','home']),'mid'],stop:'mid',via:'Nothing',who:'Nobody',say:'Your devices only talk to the cloud service, not to each other. When it’s off, they’re stuck.'}:
- {path:[...(far?out:['laptop','home']),'mid',...inn],eyes:['mid'],via:'The cloud service',who:'Usually the service',say:far?'Your photos are copied to a company’s computers, and you open them from there. The company can usually read them.':'Even in the same house, the photos go out to the cloud service and back.'};
+ {path:[...(far?out:['laptop','home']),'mid'],eyes:['mid'],via:'The cloud service',who:'Usually the service',say:'Your photos were copied to the service earlier. You open that copy over an encrypted connection, even if the drive at home is off.'};
 }
 
 let run=null;
 function draw(){
+ const unreachable=(mode==='lan'&&trip!=='laptop')||(mode==='site'&&trip==='phone');
+ $('breakRow').hidden=unreachable;
+ if(unreachable)$('break').checked=false;
+ $('signalKey').hidden=mode!=='mesh';
+ $('syncKey').hidden=mode!=='cloud';
+ $('secureKey').hidden=mode==='lan';
+ $('secureKey').textContent=mode==='cloud'?'Encrypted request':'VPN encrypted';
  const p=plan(),pts=p.path.map(k=>at[k]),far=trip!=='laptop',down=$('break').checked;
  const used=k=>p.path.includes(k)||k==='drive',dim=k=>used(k)?'':'off';
  let s=land+(midName[mode]?midLand:'')+(mode==='mesh'?relayLand:'');
- if(mode==='mesh'&&!down)s+=[...new Set([trip,'drive'])].map(k=>`<path class="thin" d="M${at[k]}L${at.mid}"/>`).join('');
+ const bends={drive:'120 190',phone:'286 10',pc:'590 234',laptop:'448 350'};
+ if(mode==='mesh'&&!down)s+=[trip,'drive'].map(k=>`<path class="thin" d="M${at[k]}Q${bends[k]} ${at.mid}"/>`).join('');
+ if(mode==='cloud')s+=`<path class="route sync" d="M${at.drive}Q${bends.drive} ${at.mid}"/>`;
  pts.slice(1).forEach((b,i)=>s+=`<path class="route ${p.open?.includes(i)?'open':''}" d="M${pts[i]}L${b}"/>`);
  s+=icon('phone',...at.phone,dim('phone'))+icon('drive',...at.drive)+icon('laptop',...at.laptop,dim('laptop'))+icon('pc',...at.pc,dim('pc'))+
   icon('router',...at.home,dim('home'))+icon('router',...at.work,dim('work'));
@@ -297,13 +343,13 @@ function draw(){
   label('On the road',112,54,'place')+label('Home',84,372,'place')+label('Office',508,364,'place');
  if(midName[mode])s+=label(midName[mode],470,146);
  if(mode==='mesh')s+=label('Relay',312,268);
- (p.eyes||[]).forEach(k=>s+=label('can read it',at[k][0],at[k][1]+(k==='mid'?-34:38),'say'));
+ (p.eyes||[]).forEach(k=>s+=label('may read it',at[k][0],at[k][1]+(k==='mid'?-34:38),'say'));
  if(p.stop){const[x,y]=at[p.stop];s+=`<path d="M${x-20} ${y-20}l40 40m0-40l-40 40" stroke="var(--route)" stroke-width="8" stroke-linecap="round"/>`}
  s+='<g class="packet" id="packet"><rect x="-17" y="-12" width="34" height="24" rx="3"/><path d="M-15-10 0 3 15-10"/></g>';
  $('map').innerHTML=s;
  $('verdict').textContent=p.say;$('via').textContent=p.via;$('who').textContent=p.who;
  $('breakText').textContent=breaks[mode];$('blockRow').hidden=!(mode==='mesh'&&far);
- $('blockRow').style.display=$('blockRow').hidden?'none':'';
+
  press('modes',mode);press('trips',trip);
  move(pts,!!p.stop);
 }
@@ -349,7 +395,7 @@ function drawStep(){
  if(step===3)s+=line('M112 210H262')+tip(264,210,0)+line('M488 210H338')+tip(336,210,180);
  if(step===4)s+=line('M112 210H488')+mail(300,210);
  s+=icon('phone',...L)+icon('laptop',...R)+icon('server',300,90,step===1?'':'off')+icon('relay',300,330,step===2?'':'off');
- if(step===0)for(const x of [42,482])s+=key(x,140,1)+label('Public',x,116,'say')+key(x+80,140)+label('Private',x+80,116);
+ if(step===0)for(const x of [80,520])s+=key(x,88,1)+label('Public',x,60,'say')+key(x,157)+label('Private',x,130);
  const up=step===2?-34:46;
  s+=label('Phone',80,210+up)+label('Laptop',520,210+up)+label('Coordination',300,142)+label('Relay',300,374)+label('Firewall',180,28)+label('Firewall',420,28);
  $('how').innerHTML=s;
@@ -366,7 +412,8 @@ function rings(){
  let mesh='';p.forEach((a,i)=>p.slice(i+1).forEach(b=>mesh+=line(a,b)));
  $('ringHub').innerHTML=p.map(a=>line(a,[150,150])).join('')+dots+'<rect x="130" y="130" width="40" height="40" rx="5" fill="var(--ink)"/>';
  $('ringMesh').innerHTML=mesh+dots;
- $('n').textContent=n;$('hubN').textContent=n;$('meshN').textContent=n*(n-1)/2;
+ $('n').textContent=n;$('hubN').textContent=n;const links=n*(n-1)/2;
+ $('meshN').textContent=links;$('meshCaption').textContent=(links===1?'link':'links')+' in a full mesh';
 }
 $('count').addEventListener('input',rings);
 draw();drawStep();rings();
@@ -384,7 +431,7 @@ const near=new IntersectionObserver(async([e])=>{
    `Phone to photos takes ${steps(top)} on the meshnet. Underneath, it still crosses ${steps(ground)} of real internet. Every device has its own link to every other.`:
    `Phone to photos takes ${steps(top)} on the VPN, because the hub is in the middle. Underneath, that’s ${steps(ground)} of real internet, out to the hub and back.`}});
   $('stageNote').remove();if(look!=='mesh')scene3d.show(look);
- }catch(err){console.error(err);$('stage').querySelectorAll('canvas,.tag').forEach(n=>n.remove());$('stageNote').textContent='The 3D diagram can’t run in this browser. The other diagrams on this page still work.'}
+ }catch(err){console.error(err);$('looks').parentElement.hidden=true;$('stage').querySelectorAll('canvas,.tag').forEach(n=>n.remove());$('stageNote').textContent='The 3D diagram can’t run in this browser. The other diagrams on this page still work.'}
 },{rootMargin:'600px'});
 near.observe($('stage'));
 }
